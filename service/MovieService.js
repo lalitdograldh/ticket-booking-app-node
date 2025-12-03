@@ -44,3 +44,21 @@ exports.addMovie = async (movieData) => {
         return { success: false, message: "Internal Server Error" };
     }
 };
+
+exports.getMovie = async () => {
+    try {
+        const conn = await pool.getConnection();
+        const [rows] = await conn.query(
+            "SELECT movie_id, movie_name , show_time , date, availability FROM movies"
+        );
+        conn.release();
+        if (rows.length === 0) {
+            return { success: false, message: "Movies not found" };
+        }
+        return { success: true, message: "Movies found", data: rows };
+
+    }catch(error){
+        return { success: false, message: "Database error", error: error.message };
+    }
+
+};

@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const UserService = require("../service/UserService");
 const MovieService = require("../service/MovieService");
-// const MovieTicketService = require("../service/MovieTicketService");
+const MovieTicketService = require("../service/MovieTicketService");
 
 // POST /addUsers endpoint
 router.post("/addUsers", async (req, res) => {
@@ -59,13 +59,31 @@ router.post("/addMovie", async (req, res) => {
 
 
 router.get("/getMovie", async (req, res) => {
-  let result = await MovieService.getMovie();
-  res.send(result);
+  try{    
+    let result = await MovieService.getMovie();
+    if(!result.success){
+      return res.status(404).json(result);
+    }
+    res.status(200).json(result.data);
+  } catch (error){
+      res.status(500).json({
+          success: false,
+          message: "Internal Server Error",
+          error: error.message
+      });
+  }
 });
 
 router.post("/book/:movieId/numberOfTickets", async (req, res) => {
-  let result = await MovieTicketService.bookTickets();
+  const movieId = parseInt(req.params.movieId);
+  const { userId, numberOfTickets } = req.body;
+  const result = await MovieTicketService.bookTickets({
+        movieId,
+        userId,
+        numberOfTickets
+    });
   res.send(result);
+  
 });
 
 module.exports = router;
